@@ -25,49 +25,71 @@
       --font: 'Sora', sans-serif;
       --mono: 'JetBrains Mono', monospace;
       --r: 12px; --r2: 20px;
+      --shadow-card: 0 2px 14px rgba(0,0,0,0.35);
+      --shadow-glow: 0 6px 24px rgba(0,200,150,0.28);
+      --vh: 1vh; /* kept in sync by JS below to fix mobile browser toolbar bugs */
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; overflow: hidden; }
-    #app { max-width: 480px; margin: 0 auto; height: 100vh; display: flex; flex-direction: column; position: relative; overflow: hidden; }
-    .screen { flex: 1; overflow-y: auto; padding-bottom: 80px; -webkit-overflow-scrolling: touch; display: none; }
+    html, body { height: 100%; overscroll-behavior-y: none; }
+    body {
+      font-family: var(--font); color: var(--text); overflow: hidden;
+      background: var(--bg);
+      /* Fallback chain: static vh -> JS-corrected vh -> native dvh where supported */
+      min-height: 100vh;
+      min-height: calc(var(--vh) * 100);
+      min-height: 100dvh;
+    }
+    #app {
+      max-width: 480px; margin: 0 auto; display: flex; flex-direction: column;
+      position: relative; overflow: hidden;
+      height: 100vh;
+      height: calc(var(--vh) * 100);
+      height: 100dvh;
+      background: var(--bg);
+    }
+    .screen { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 28px; -webkit-overflow-scrolling: touch; display: none; overscroll-behavior-y: contain; }
     .screen.active { display: block; }
-    /* NAV */
-    nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: rgba(17,26,22,0.97); backdrop-filter: blur(20px); border-top: 1px solid var(--border); display: flex; z-index: 100; padding-bottom: env(safe-area-inset-bottom, 6px); }
-    .nav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 9px 4px 5px; cursor: pointer; border: none; background: transparent; color: var(--text3); font-family: var(--font); font-size: 9px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; transition: color 0.2s; }
-    .nav-btn svg { width: 21px; height: 21px; }
+    /* NAV — sits in normal flex flow (not fixed) so it can never overlap scroll content */
+    nav { flex-shrink: 0; width: 100%; background: rgba(15,22,19,0.97); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top: 1px solid var(--border); display: flex; z-index: 100; padding-bottom: env(safe-area-inset-bottom, 6px); position: relative; }
+    nav::before { content:''; position:absolute; top:-1px; left:0; right:0; height:1px; background: linear-gradient(90deg, transparent, var(--primary-glow), transparent); }
+    .nav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 4px 6px; cursor: pointer; border: none; background: transparent; color: var(--text3); font-family: var(--font); font-size: 9px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; transition: color 0.2s; position: relative; }
+    .nav-btn svg { width: 21px; height: 21px; transition: transform 0.2s; }
     .nav-btn.active { color: var(--primary); }
+    .nav-btn.active svg { transform: translateY(-1px); filter: drop-shadow(0 0 6px var(--primary-glow)); }
+    .nav-btn.active::before { content:''; position:absolute; top:2px; left:50%; transform:translateX(-50%); width:16px; height:3px; border-radius:2px; background:var(--primary); box-shadow:0 0 8px var(--primary); }
     /* HEADER */
-    .screen-header { padding: 48px 20px 14px; background: linear-gradient(to bottom, var(--bg) 80%, transparent); position: sticky; top: 0; z-index: 10; }
+    .screen-header { padding: 48px 20px 14px; background: linear-gradient(to bottom, var(--bg) 75%, transparent); position: sticky; top: 0; z-index: 10; backdrop-filter: blur(6px); }
     .logo-row { display: flex; align-items: center; gap: 10px; margin-bottom: 2px; }
-    .logo-icon { width: 34px; height: 34px; background: linear-gradient(135deg, var(--primary), var(--accent2)); border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 17px; }
+    .logo-icon { width: 34px; height: 34px; background: linear-gradient(135deg, var(--primary), var(--accent2)); border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 17px; box-shadow: var(--shadow-glow); }
     .logo-text { font-size: 21px; font-weight: 800; background: linear-gradient(135deg, var(--primary), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
     .screen-subtitle { font-size: 11px; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; font-weight: 600; }
     /* CARDS */
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--r2); padding: 16px 18px; margin: 0 20px 12px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--r2); padding: 16px 18px; margin: 0 20px 12px; box-shadow: var(--shadow-card); }
     .card-title { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--primary); margin-bottom: 11px; }
     /* BUTTONS */
-    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--accent2)); color: #0A0F0D; font-family: var(--font); font-weight: 700; font-size: 14px; border: none; border-radius: var(--r); padding: 14px 24px; cursor: pointer; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s; }
-    .btn-primary:active { transform: scale(0.98); }
-    .btn-secondary { background: transparent; color: var(--primary); font-family: var(--font); font-weight: 600; font-size: 13px; border: 1px solid var(--primary); border-radius: var(--r); padding: 12px 20px; cursor: pointer; width: 100%; transition: all 0.2s; }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--accent2)); color: #06110C; font-family: var(--font); font-weight: 700; font-size: 14px; border: none; border-radius: var(--r); padding: 15px 24px; cursor: pointer; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s; box-shadow: var(--shadow-glow); }
+    .btn-primary:active { transform: scale(0.98); box-shadow: 0 3px 14px rgba(0,200,150,0.28); }
+    .btn-secondary { background: var(--card2); color: var(--primary); font-family: var(--font); font-weight: 600; font-size: 13px; border: 1px solid var(--primary); border-radius: var(--r); padding: 12px 20px; cursor: pointer; width: 100%; transition: all 0.2s; }
+    .btn-secondary:active { background: var(--primary-glow); }
     .btn-ghost { background: var(--card2); color: var(--text2); font-family: var(--font); font-weight: 600; font-size: 13px; border: 1px solid var(--border); border-radius: var(--r); padding: 12px 20px; cursor: pointer; transition: all 0.2s; }
     /* INPUTS */
     .input-label { font-size: 11px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text2); margin-bottom: 6px; display: block; }
-    .input-field { width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--r); padding: 11px 14px; color: var(--text); font-family: var(--font); font-size: 14px; outline: none; transition: border-color 0.2s; }
-    .input-field:focus { border-color: var(--primary); }
+    .input-field { width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--r); padding: 13px 14px; color: var(--text); font-family: var(--font); font-size: 15px; outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
+    .input-field:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); }
     /* CHIPS */
     .chip-group { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
-    .chip { padding: 7px 13px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: var(--bg3); color: var(--text2); transition: all 0.15s; user-select: none; }
-    .chip.sel { background: var(--primary-glow); border-color: var(--primary); color: var(--primary); }
+    .chip { padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: var(--bg3); color: var(--text2); transition: all 0.15s; user-select: none; }
+    .chip.sel { background: var(--primary-glow); border-color: var(--primary); color: var(--primary); box-shadow: 0 0 0 1px var(--primary) inset; }
     /* RESULT */
-    .result-card { background: linear-gradient(135deg, var(--bg3), var(--card2)); border: 1px solid var(--primary); border-radius: var(--r2); padding: 20px; margin: 0 20px 12px; box-shadow: 0 4px 24px rgba(0,200,150,0.2); }
-    .result-btu { font-size: 46px; font-weight: 800; font-family: var(--mono); color: var(--primary); line-height: 1; }
+    .result-card { position: relative; overflow: hidden; background: linear-gradient(135deg, var(--bg3), var(--card2)); border: 1px solid var(--primary); border-radius: var(--r2); padding: 20px; margin: 0 20px 12px; box-shadow: 0 4px 28px rgba(0,200,150,0.22); }
+    .result-card::before { content:''; position:absolute; top:-40px; right:-40px; width:140px; height:140px; border-radius:50%; background: radial-gradient(circle, rgba(78,205,196,0.28), transparent 70%); pointer-events:none; }
+    .result-btu { font-size: 46px; font-weight: 800; font-family: var(--mono); color: var(--primary); line-height: 1; position: relative; }
     .metric-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
     .metric-box { background: var(--bg); border-radius: var(--r); padding: 10px; text-align: center; }
     .metric-value { font-size: 18px; font-weight: 700; font-family: var(--mono); color: var(--accent2); }
     .metric-name { font-size: 10px; color: var(--text3); text-transform: uppercase; font-weight: 600; }
-    /* CAMERA */
-    #camera-screen { position: relative; }
-    .camera-container { position: relative; width: 100%; height: 100vh; overflow: hidden; background: #000; display: none; }
+    /* CAMERA — fixed full-screen overlay, independent of #app's flex layout */
+    .camera-container { position: fixed; inset: 0; z-index: 250; overflow: hidden; background: #000; display: none; }
     .camera-container.active { display: flex; flex-direction: column; }
     #camera-video { width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; }
     #camera-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
@@ -88,6 +110,19 @@
     .cam-btn-ghost { background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.3); }
     /* AR disclaimer banner */
     .ar-disclaimer { background: rgba(255,165,0,0.12); border: 1px solid rgba(255,165,0,0.35); border-radius: 10px; padding: 9px 13px; margin-bottom: 10px; font-size: 11px; color: #FFA502; line-height: 1.4; pointer-events: all; }
+    /* Camera mode toggle (Estático vs Panorámico) */
+    .cam-mode-toggle { display: flex; gap: 8px; margin-bottom: 10px; pointer-events: all; }
+    .cam-mode-btn { flex: 1; padding: 10px 8px; border-radius: 10px; font-family: var(--font); font-weight: 700; font-size: 12px; cursor: pointer; border: 1px solid rgba(255,255,255,0.25); background: rgba(0,0,0,0.5); color: rgba(255,255,255,0.75); transition: all 0.2s; }
+    .cam-mode-btn.sel { background: var(--primary); color: #06110C; border-color: var(--primary); }
+    /* Distance-to-wall stepper (shared by both modes) */
+    .cam-dist-row { display: flex; align-items: center; justify-content: space-between; background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.2); border-radius: 10px; padding: 8px 10px 8px 14px; margin-bottom: 10px; pointer-events: all; }
+    .cam-dist-label { font-size: 11px; color: rgba(255,255,255,0.7); font-weight: 600; }
+    .cam-dist-stepper { display: flex; align-items: center; gap: 10px; }
+    .cam-dist-stepper button { width: 30px; height: 30px; border-radius: 8px; border: none; background: rgba(255,255,255,0.15); color: white; font-size: 17px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .cam-dist-stepper span { font-family: var(--mono); font-weight: 700; font-size: 13px; color: var(--primary); min-width: 44px; text-align: center; }
+    /* Live readout while panning between the two taps */
+    .pan-live { position: absolute; top: calc(50% + 36px); left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.72); border: 1px solid var(--primary); border-radius: 20px; padding: 7px 16px; font-family: var(--mono); font-weight: 700; color: var(--primary); font-size: 14px; display: none; align-items: center; gap: 6px; pointer-events: none; z-index: 5; white-space: nowrap; }
+    .pan-live.show { display: flex; }
     /* Crosshair */
     .crosshair { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none; }
     .crosshair::before, .crosshair::after { content: ''; position: absolute; background: rgba(0,200,150,0.8); }
@@ -96,8 +131,8 @@
     /* MEASURING MODE */
     .measure-mode-card { margin: 0 20px 12px; }
     .mode-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .mode-btn { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--r); padding: 14px 10px; cursor: pointer; text-align: center; transition: all 0.2s; }
-    .mode-btn.sel { border-color: var(--primary); background: var(--primary-glow); }
+    .mode-btn { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--r); padding: 14px 10px; cursor: pointer; text-align: center; transition: all 0.2s; position: relative; }
+    .mode-btn.sel { border-color: var(--primary); background: var(--primary-glow); box-shadow: 0 0 0 1px var(--primary) inset, 0 4px 14px rgba(0,200,150,0.15); }
     .mode-btn-icon { font-size: 26px; margin-bottom: 6px; }
     .mode-btn-title { font-size: 13px; font-weight: 700; color: var(--text); }
     .mode-btn-desc { font-size: 10px; color: var(--text3); line-height: 1.3; margin-top: 2px; }
@@ -174,7 +209,7 @@
     @keyframes fadeUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
     .spin { display: inline-block; animation: spin 1s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .toast { position: fixed; bottom: 95px; left: 50%; transform: translateX(-50%) translateY(16px); background: var(--primary); color: #0A0F0D; padding: 11px 22px; border-radius: 30px; font-weight: 700; font-size: 13px; z-index: 400; opacity: 0; transition: all 0.3s; pointer-events: none; white-space: nowrap; }
+    .toast { position: fixed; bottom: calc(84px + env(safe-area-inset-bottom, 6px)); left: 50%; transform: translateX(-50%) translateY(16px); background: var(--primary); color: #0A0F0D; padding: 11px 22px; border-radius: 30px; font-weight: 700; font-size: 13px; z-index: 400; opacity: 0; transition: all 0.3s; pointer-events: none; white-space: nowrap; max-width: calc(100% - 40px); text-overflow: ellipsis; overflow: hidden; }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     /* TOGGLE */
     .toggle-wrap { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
@@ -242,6 +277,7 @@
     <video id="camera-video" autoplay playsinline muted></video>
     <canvas id="camera-canvas"></canvas>
     <div class="crosshair" id="crosshair"></div>
+    <div class="pan-live" id="panLive">↔️ <span id="panLiveVal">0.0 m</span></div>
 
     <div class="camera-ui">
       <div class="camera-top">
@@ -253,9 +289,21 @@
       </div>
 
       <div class="camera-bottom">
+        <div class="cam-mode-toggle">
+          <button class="cam-mode-btn sel" id="cam-mode-static" onclick="setCamMode('static')">📍 Estático (2 puntos)</button>
+          <button class="cam-mode-btn" id="cam-mode-pan" onclick="setCamMode('pan')">↔️ Panorámico (mover)</button>
+        </div>
+        <div class="cam-dist-row">
+          <span class="cam-dist-label">Distancia a la pared</span>
+          <div class="cam-dist-stepper">
+            <button onclick="changeCamDist(-0.5)">−</button>
+            <span id="camDistVal">3.0 m</span>
+            <button onclick="changeCamDist(0.5)">+</button>
+          </div>
+        </div>
         <!-- FIX 2: Disclaimer visible de que es estimación aproximada -->
-        <div class="ar-disclaimer">
-          ⚠️ <strong>Estimación visual aproximada.</strong> La precisión depende de la distancia real al objeto (asume ~3 m). Para medidas exactas usa cinta métrica y el modo Manual.
+        <div class="ar-disclaimer" id="arDisclaimer">
+          ⚠️ <strong>Estimación visual aproximada</strong>, no reemplaza cinta métrica. <span id="arDisclaimerMode">Modo estático: toca dos puntos dentro del mismo encuadre.</span>
         </div>
         <div class="camera-result" id="cameraResult">
           <div class="camera-result-label">Distancia estimada (aprox.)</div>
@@ -482,6 +530,7 @@
         </div>
       </div>
       <div class="section-title">Top recomendaciones</div>
+      <div id="rec-budget-note" style="padding:0 20px;margin-bottom:10px;font-size:11px;color:var(--text3);line-height:1.4"></div>
       <div id="rec-cards"></div>
       <div style="padding:0 20px;display:flex;flex-direction:column;gap:8px;margin-bottom:8px">
         <button class="btn-primary" onclick="irACotizador()">Cotizar este equipo →</button>
@@ -657,6 +706,23 @@
 
 <script>
 // =============================================================
+// FIX MOBILE — Corrige el bug clásico de "100vh" en navegadores
+// móviles (la barra de direcciones se muestra/oculta y cambia el
+// viewport real). Sin esto, contenido y botones quedan tapados
+// por la barra inferior en Chrome/WhatsApp/Instagram in-app browser.
+// =============================================================
+(function fixMobileViewportHeight() {
+  function setVH() {
+    const h = (window.visualViewport ? window.visualViewport.height : window.innerHeight);
+    document.documentElement.style.setProperty('--vh', (h * 0.01) + 'px');
+  }
+  setVH();
+  window.addEventListener('resize', setVH);
+  window.addEventListener('orientationchange', setVH);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', setVH);
+})();
+
+// =============================================================
 // AIRESSMART — PWA v2.0
 // Correcciones aplicadas:
 //  FIX 1 — Motor de cálculo BTU documentado como reglas expertas
@@ -727,6 +793,8 @@ let state = {
   medResult: null, recResult: null, recSelectedIdx: 0,
   adminTab: 'kpis', videoCat: 'Todos',
   camPoints: [], camStream: null, camMeasure: null,
+  camMode: 'static', camDistToWall: 3,
+  camPan: { tracking:false, startAngle:null, samples:[], lastRaw:null, unwrapped:0, listening:false, watchId:0 },
   adminAuth: false,
   pinBuffer: '',
 };
@@ -867,19 +935,45 @@ function predictPrice(btu, tipo, zona, tech) {
 /**
  * Retorna ranking de marcas recomendadas según perfil del espacio.
  * Scores basados en frecuencia de compra real del dataset (500 registros).
- * Distribución: LG 24%, Samsung 21%, Carrier 18%, TCL 15%, otros 22%.
+ * Distribución: LG 24%, Samsung 21%, Carrier 18%, TCL 15%, Hisense 13%, RCA 9%.
+ * Las dos últimas son equipos Normal/On-Off de gama económica, para que
+ * siempre exista una opción de menor costo en tamaños de equipo pequeños.
  */
-function getBrands(btu) {
+function getBrands(btu, tipo, zona) {
+  tipo = tipo || 'Sala';
+  zona = zona || 'Urbana';
   return [
-    {marca:"LG",     tech:"Inverter",    efic:"A++", score:95, mult:1.15, pct:24},
-    {marca:"Samsung",tech:"Inverter",    efic:"A+",  score:92, mult:1.10, pct:21},
-    {marca:"Carrier",tech:"Inverter",    efic:"A++", score:90, mult:1.20, pct:18},
-    {marca:"TCL",    tech:"Inverter",    efic:"A",   score:85, mult:0.90, pct:15},
+    {marca:"LG",      tech:"Inverter",      efic:"A++", score:95, mult:1.15, pct:24},
+    {marca:"Samsung", tech:"Inverter",      efic:"A+",  score:92, mult:1.10, pct:21},
+    {marca:"Carrier", tech:"Inverter",      efic:"A++", score:90, mult:1.20, pct:18},
+    {marca:"TCL",     tech:"Inverter",      efic:"A",   score:85, mult:0.90, pct:15},
+    {marca:"Hisense", tech:"Normal/On-Off", efic:"B+",  score:76, mult:0.78, pct:13},
+    {marca:"RCA",     tech:"Normal/On-Off", efic:"B",   score:70, mult:0.68, pct:9},
   ].map(b => ({
     ...b,
-    precio: Math.round(predictPrice(btu, 'Sala', 'Urbana', b.tech) * b.mult),
+    precio: Math.round(predictPrice(btu, tipo, zona, b.tech) * b.mult),
     btu
   }));
+}
+
+/**
+ * Reordena las recomendaciones según el presupuesto elegido por el
+ * usuario (Económico / Estándar / Premium), mostrando primero las
+ * opciones que sí caen dentro del rango elegido, sin ocultar el resto
+ * para mantener la comparación transparente de precios.
+ */
+function sortByBudget(recs, budget) {
+  const inRange = r => {
+    if (budget === 'eco') return r.precio < 500;
+    if (budget === 'pre') return r.precio > 1200;
+    return r.precio >= 500 && r.precio <= 1200; // 'med'
+  };
+  return [...recs].sort((a, b) => {
+    const am = inRange(a) ? 0 : 1;
+    const bm = inRange(b) ? 0 : 1;
+    if (am !== bm) return am - bm;
+    return budget === 'pre' ? b.precio - a.precio : a.precio - b.precio;
+  });
 }
 
 function churnRisk(dias, mant, contrato, cal) {
@@ -1088,14 +1182,17 @@ function medReset() {
 }
 function irARecomendador() { goTo('recomendador'); }
 
-// ── CÁMARA AR (FIX 2 — disclaimer ya en HTML) ─────────────
+// ── CÁMARA AR — modo Estático (2 puntos) y modo Panorámico (mover) ──
 function openCamera() {
   const container = document.getElementById('cameraContainer');
   container.classList.add('active');
   state.camPoints = [];
+  state.camMode = 'static';
+  state.camPan = { tracking:false, startAngle:null, samples:[], lastRaw:null, unwrapped:0, listening:false, watchId:0 };
   document.getElementById('cameraResult').classList.remove('show');
   document.getElementById('cameraUsar').style.display = 'none';
   document.getElementById('cameraHint').textContent = 'Toca la pantalla para marcar el primer punto';
+  refreshCamModeUI();
 
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     document.getElementById('camera-status').style.display = 'block';
@@ -1134,6 +1231,7 @@ function setupCameraCanvas() {
 }
 
 function handleCamClick(e) {
+  if (state.camMode === 'pan') { handlePanClick(); return; }
   const canvas = document.getElementById('camera-canvas');
   const rect   = canvas.getBoundingClientRect();
   const scaleX = canvas.width  / rect.width;
@@ -1148,6 +1246,178 @@ function handleCamClick(e) {
   } else if (state.camPoints.length === 2) {
     calcCameraDistance();
     document.getElementById('cameraHint').textContent = 'Toca para reiniciar puntos';
+  }
+}
+
+// ── MODO PANORÁMICO — toca, mueve el celular, toca de nuevo ──
+// Usa el sensor de orientación del teléfono (giroscopio) para medir
+// cuántos grados giraste al apuntar de un extremo de la pared al otro,
+// y con la distancia estimada a la pared calcula el largo real.
+// Útil cuando la pared completa no cabe en un solo encuadre de cámara.
+
+function angleDiff(a, b) {
+  let d = b - a;
+  while (d > 180)  d -= 360;
+  while (d < -180) d += 360;
+  return d;
+}
+
+function avgSamples() {
+  const s = state.camPan.samples;
+  if (!s.length) return state.camPan.unwrapped;
+  return s.reduce((a, b) => a + b, 0) / s.length;
+}
+
+function handleDeviceOrientation(e) {
+  if (e.alpha == null) return;
+  const p = state.camPan;
+  const firstEverReading = (p.lastRaw === null);
+  p.unwrapped = firstEverReading ? e.alpha : p.unwrapped + angleDiff(p.lastRaw, e.alpha);
+  p.lastRaw = e.alpha;
+  p.samples.push(p.unwrapped);
+  if (p.samples.length > 6) p.samples.shift();
+  if (firstEverReading && !p.tracking) {
+    // Confirma al instante que el sensor sí está enviando datos reales,
+    // antes incluso de que el usuario toque para iniciar la medición.
+    const live = document.getElementById('panLiveVal');
+    if (live) live.textContent = '✓ Sensor activo — listo para medir';
+  }
+  if (p.tracking && p.startAngle !== null) {
+    const deg  = Math.abs(angleDiff(p.startAngle, avgSamples()));
+    const rad  = deg * Math.PI / 180;
+    const dist = 2 * state.camDistToWall * Math.tan(rad / 2);
+    const live = document.getElementById('panLiveVal');
+    if (live) live.textContent = dist.toFixed(2) + ' m · ' + deg.toFixed(0) + '°';
+  }
+}
+
+function startOrientationTracking() {
+  if (state.camPan.listening) return;
+  window.addEventListener('deviceorientation', handleDeviceOrientation);
+  state.camPan.listening = true;
+}
+function stopOrientationTracking() {
+  window.removeEventListener('deviceorientation', handleDeviceOrientation);
+  state.camPan.listening = false;
+}
+
+function ensureOrientationPermission(cb) {
+  if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+    // iOS 13+ exige un permiso explícito, disparado por un toque del usuario
+    DeviceOrientationEvent.requestPermission().then(res => cb(res === 'granted')).catch(() => cb(false));
+  } else if (window.DeviceOrientationEvent) {
+    cb(true); // Android y navegadores que no requieren permiso explícito
+  } else {
+    cb(false); // Sensor no disponible en este dispositivo/navegador
+  }
+}
+
+function setCamMode(mode) {
+  if (mode === state.camMode) return;
+  if (mode === 'pan') {
+    ensureOrientationPermission(ok => {
+      if (!ok) {
+        showToast('⚠️ No se pudo activar el sensor de movimiento. Usa el modo Estático.');
+        return;
+      }
+      state.camMode = 'pan';
+      resetCamMeasure();
+      startOrientationTracking();
+      refreshCamModeUI();
+      document.getElementById('panLiveVal').textContent = 'Comprobando sensor…';
+      watchOrientationSensor();
+    });
+  } else {
+    state.camMode = 'static';
+    stopOrientationTracking();
+    resetCamMeasure();
+    refreshCamModeUI();
+  }
+}
+
+// Verifica, un momento después de activar el modo panorámico, que el
+// dispositivo esté realmente enviando datos del giroscopio. Sin esto,
+// en una computadora sin ese sensor (o un navegador que lo bloquea) la
+// app se quedaba mostrando "0.00 m" en silencio, como si fuera una
+// medida válida — ahora avisa claramente en vez de fallar en silencio.
+function watchOrientationSensor() {
+  const myWatchId = ++state.camPan.watchId;
+  setTimeout(() => {
+    if (state.camMode !== 'pan' || state.camPan.watchId !== myWatchId) return; // el usuario ya cambió de modo/cerró
+    if (state.camPan.lastRaw === null) {
+      document.getElementById('panLiveVal').textContent = '⚠️ Sin señal del sensor';
+      document.getElementById('cameraHint').textContent = 'Este dispositivo no envía datos de movimiento';
+      showToast('⚠️ No se detectó el sensor de movimiento (normal en PC/laptop). Prueba desde tu celular, o usa el modo Estático.');
+    }
+  }, 1500);
+}
+
+function refreshCamModeUI() {
+  document.getElementById('cam-mode-static').classList.toggle('sel', state.camMode === 'static');
+  document.getElementById('cam-mode-pan').classList.toggle('sel', state.camMode === 'pan');
+  document.getElementById('panLive').classList.toggle('show', state.camMode === 'pan');
+  document.getElementById('arDisclaimerMode').textContent = state.camMode === 'pan'
+    ? 'Modo panorámico: toca para iniciar, mueve el celular hacia el otro extremo (usa el sensor de movimiento del teléfono) y toca de nuevo. Mantente parado en el mismo punto mientras giras.'
+    : 'Modo estático: toca dos puntos dentro del mismo encuadre.';
+  document.getElementById('cameraHint').textContent = state.camMode === 'pan'
+    ? 'Apunta al INICIO de la pared y toca la pantalla'
+    : 'Toca la pantalla para marcar el primer punto';
+}
+
+function changeCamDist(delta) {
+  state.camDistToWall = Math.max(0.5, Math.min(15, Math.round((state.camDistToWall + delta) * 10) / 10));
+  document.getElementById('camDistVal').textContent = state.camDistToWall.toFixed(1) + ' m';
+}
+
+function resetCamMeasure() {
+  state.camPoints = [];
+  state.camPan.tracking   = false;
+  state.camPan.startAngle = null;
+  document.getElementById('cameraResult').classList.remove('show');
+  document.getElementById('cameraUsar').style.display = 'none';
+  if (state.camMode === 'pan') {
+    document.getElementById('panLiveVal').textContent = (state.camPan.lastRaw === null)
+      ? 'Comprobando sensor…' : '✓ Sensor activo — listo para medir';
+  }
+  const canvas = document.getElementById('camera-canvas');
+  if (canvas) canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+}
+
+function handlePanClick() {
+  const p = state.camPan;
+  if (p.lastRaw === null) {
+    // Sin datos reales del sensor no hay nada que medir — avisar en vez
+    // de completar una medición falsa de 0.00 m.
+    showToast('⚠️ El sensor de movimiento no responde en este dispositivo. Usa el modo Estático, o prueba desde tu celular.');
+    return;
+  }
+  if (!p.tracking) {
+    p.tracking   = true;
+    p.startAngle = avgSamples();
+    document.getElementById('cameraHint').textContent = 'Mueve el celular hacia el FIN de la pared y toca de nuevo';
+    document.getElementById('panLive').classList.add('show');
+  } else {
+    const deg      = Math.abs(angleDiff(p.startAngle, avgSamples()));
+    const rad      = deg * Math.PI / 180;
+    const estimado = (2 * state.camDistToWall * Math.tan(rad / 2)).toFixed(2);
+    state.camMeasure = estimado + 'm';
+    document.getElementById('cameraResultVal').textContent = estimado + ' m';
+    document.getElementById('cameraResultSub').textContent = '≈ barrido de ' + deg.toFixed(0) + '° · a ' + state.camDistToWall.toFixed(1) + ' m de la pared';
+    document.getElementById('cameraResult').classList.add('show');
+    document.getElementById('cameraUsar').style.display = 'block';
+    document.getElementById('cameraUsar').onclick = () => {
+      const val = parseFloat(estimado);
+      if (!document.getElementById('inp-largo').value) {
+        document.getElementById('inp-largo').value = val;
+      } else {
+        document.getElementById('inp-ancho').value = val;
+      }
+      calcArea();
+      closeCamera();
+      showToast('✓ Medida aplicada: ' + estimado + 'm (aprox.)');
+    };
+    p.tracking = false;
+    document.getElementById('cameraHint').textContent = 'Toca "Reiniciar" para volver a medir';
   }
 }
 
@@ -1194,16 +1464,16 @@ function calcCameraDistance() {
   const dx = p2.x - p1.x, dy = p2.y - p1.y;
   const pixelDist = Math.sqrt(dx*dx + dy*dy);
   const canvas = document.getElementById('camera-canvas');
-  // FIX 2: Factor FOV documentado — asume 3m de distancia al sujeto
+  // FIX 2: Factor FOV documentado — usa la distancia a la pared configurada por el usuario
   // FOV horizontal típico de cámara trasera móvil ≈ 60°
   const fovFactor      = 2 * Math.tan(30 * Math.PI / 180);
-  const distAssumed_m  = 3.0; // metros (distancia estimada del usuario a la pared)
+  const distAssumed_m  = state.camDistToWall; // metros (ajustable con el stepper +/-)
   const metersPerPixel = (distAssumed_m * fovFactor) / canvas.width;
   const estimado = (pixelDist * metersPerPixel).toFixed(2);
   state.camMeasure = estimado + 'm';
   drawCameraPoints();
   document.getElementById('cameraResultVal').textContent  = estimado + ' m';
-  document.getElementById('cameraResultSub').textContent  = '≈ ' + Math.round(estimado*100) + ' cm · estimación a 3 m de distancia';
+  document.getElementById('cameraResultSub').textContent  = '≈ ' + Math.round(estimado*100) + ' cm · estimación a ' + distAssumed_m.toFixed(1) + ' m de distancia';
   document.getElementById('cameraResult').classList.add('show');
   document.getElementById('cameraUsar').style.display = 'block';
   document.getElementById('cameraUsar').onclick = () => {
@@ -1222,6 +1492,8 @@ function calcCameraDistance() {
 function closeCamera() {
   if (state.camStream) state.camStream.getTracks().forEach(t => t.stop());
   state.camStream = null; state.camPoints = []; state.camMeasure = null;
+  stopOrientationTracking();
+  state.camPan = { tracking:false, startAngle:null, samples:[], lastRaw:null, unwrapped:0, listening:false, watchId:0 };
   const canvas = document.getElementById('camera-canvas');
   canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
   document.getElementById('cameraContainer').classList.remove('active');
@@ -1229,12 +1501,9 @@ function closeCamera() {
 
 document.getElementById('cameraClose').onclick  = closeCamera;
 document.getElementById('cameraReset').onclick = () => {
-  state.camPoints = []; state.camMeasure = null;
-  const c = document.getElementById('camera-canvas');
-  c.getContext('2d').clearRect(0, 0, c.width, c.height);
-  document.getElementById('cameraResult').classList.remove('show');
-  document.getElementById('cameraUsar').style.display = 'none';
-  document.getElementById('cameraHint').textContent = 'Toca la pantalla para marcar el primer punto';
+  state.camMeasure = null;
+  resetCamMeasure();
+  refreshCamModeUI();
 };
 
 // ── RECOMENDADOR ───────────────────────────────────────────
@@ -1266,25 +1535,35 @@ function calcRec() {
   btn.innerHTML = '<span class="spin">⚙️</span> Analizando...';
   btn.disabled  = true;
   setTimeout(() => {
-    const btu  = calcBTU(area, state.recTipo);
-    const recs = getBrands(btu);
+    const btu     = calcBTU(area, state.recTipo);
+    const brands  = getBrands(btu, state.recTipo, state.recZona);
+    const recs    = sortByBudget(brands, state.recPres);
     state.recResult = { btu, recs, area, tipo:state.recTipo, zona:state.recZona };
     document.getElementById('rec-btu-val').textContent = btu.toLocaleString() + ' BTU';
     document.getElementById('rec-btu-sub').textContent = 'Para ' + area + 'm² — ' + state.recTipo + ' — ' + state.recZona;
+    const budgetLabel = {eco:'Económico (&lt; $500)', med:'Estándar ($500–$1200)', pre:'Premium (&gt; $1200)'}[state.recPres];
     const container = document.getElementById('rec-cards');
-    container.innerHTML = recs.map((r, i) => `
+    container.innerHTML = recs.map((r, i) => {
+      const inBudget = state.recPres === 'eco' ? r.precio < 500
+                      : state.recPres === 'pre' ? r.precio > 1200
+                      : (r.precio >= 500 && r.precio <= 1200);
+      return `
       <div class="rec-card${i===0?' sel':''}" id="rec-card-${i}" onclick="selectRec(${i})">
         <div class="rank r${i+1}">${i+1}</div>
         <div style="flex:1">
           <div style="font-size:16px;font-weight:700">${r.marca}</div>
           <div style="font-size:11px;color:var(--primary);font-weight:600;text-transform:uppercase">${r.tech}</div>
           <div style="font-size:11px;color:var(--text3);margin-top:2px">Efic: ${r.efic} · Score: ${r.score}/100</div>
+          ${inBudget ? `<span class="badge badge-g" style="margin-top:5px">✓ En tu presupuesto</span>` : ''}
         </div>
         <div style="text-align:right">
           <div style="font-size:17px;font-weight:700;font-family:var(--mono);color:var(--accent)">$${r.precio}</div>
           <div style="font-size:10px;color:var(--text3)">${r.pct}% clientes eligen</div>
         </div>
-      </div>`).join('');
+      </div>`;
+    }).join('');
+    document.getElementById('rec-budget-note').textContent =
+      '📊 Ordenado para presupuesto ' + budgetLabel.replace(/&lt;/g,'<').replace(/&gt;/g,'>') + ' — todas las opciones se muestran para comparar precio y eficiencia.';
     document.getElementById('rec-form').style.display    = 'none';
     document.getElementById('rec-results').style.display = 'block';
     btn.innerHTML = '🤖 Obtener Recomendaciones'; btn.disabled = false;
@@ -1634,7 +1913,7 @@ function renderAdmin() {
 
 // ── SERVICE WORKER ──────────────────────────────────────────
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/sw.js').catch(() => {});
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
 </script>
 </body>
